@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
@@ -13,6 +13,7 @@ import SplashScreen from "@/components/SplashScreen";
 import BottomNav, { type Tab } from "@/components/BottomNav";
 import MePanel from "@/components/MePanel";
 import type { MapTheme } from "@/lib/mapTheme";
+import { resolveAvatar, type ProfileAvatarRow } from "@/lib/avatar";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 const MIN_SPLASH_MS = 2600;
@@ -25,6 +26,7 @@ export default function Home() {
   const [tab, setTab] = useState<Tab | null>(null);
   const [sharing, setSharing] = useState(true);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
+  const [profile, setProfile] = useState<ProfileAvatarRow | null>(null);
 
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -39,6 +41,12 @@ export default function Home() {
       const { data } = await supabase.auth.getUser();
       if (!data.user) return router.replace("/login");
       await ensureProfile(supabase, data.user);
+      const { data: prof } = await supabase
+        .from("circle_profiles")
+        .select("display_name, avatar_url, avatar_type, avatar_emoji")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      if (prof) setProfile(prof as ProfileAvatarRow);
       const { data: loc } = await supabase
         .from("circle_locations")
         .select("sharing")
@@ -115,7 +123,18 @@ export default function Home() {
     } catch {}
   };
   const mapDark = mapTheme === "dark" || (mapTheme === "auto" && sysDark);
-
+  const myAvatar = useMemo(
+    () =>
+      resolveAvatar(
+        profile ?? {
+          display_name: user?.user_metadata?.full_name ?? user?.email ?? "?",
+          avatar_url: user?.user_metadata?.avatar_url ?? null,
+          avatar_type: "google",
+          avatar_emoji: null,
+        },
+      ),
+    [profile, user],
+  );
   const allReady = !!user && minDone && mapReady;
   const progress = allReady
     ? 100
@@ -143,12 +162,7 @@ export default function Home() {
             demo={!!user.is_anonymous}
             sharing={sharing}
             userId={user.id}
-            name={
-              user.is_anonymous
-                ? "Guest"
-                : (user.user_metadata?.full_name ?? user.email ?? "U")
-            }
-            avatarUrl={user.user_metadata?.avatar_url}
+            avatar={myAvatar}
             onPosition={setMyLoc}
             onReady={() => setMapReady(true)}
             onProgress={(s) => setStage((p) => ({ ...p, [s]: true }))}

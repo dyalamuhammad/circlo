@@ -2,6 +2,8 @@
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import { createClient } from "@/lib/supabase/client";
+import { resolveAvatar, type ProfileAvatarRow } from "@/lib/avatar";
+import { createChip, createMarkerEl } from "@/lib/markerEl";
 
 type Loc = {
   user_id: string;
@@ -12,7 +14,9 @@ type Loc = {
 };
 type Entry = {
   marker: maplibregl.Marker;
-  el: HTMLElement;
+  popup: maplibregl.Popup;
+  paint: ReturnType<typeof createMarkerEl>["paint"];
+  setStale: (s: boolean) => void;
   name: string;
   updatedAt: number;
 };
@@ -38,6 +42,7 @@ export default function OtherMarkers({
   focus: { id: string; n: number } | null;
 }) {
   const entriesRef = useRef<Map<string, Entry>>(new Map());
+
   useEffect(() => {
     const supabase = createClient();
     const entries = entriesRef.current;
@@ -45,28 +50,20 @@ export default function OtherMarkers({
 
     const refreshStyle = (e: Entry) => {
       const age = Date.now() - e.updatedAt;
-      e.el.style.opacity = age > STALE_MS ? "0.5" : "1";
-      e.marker.getPopup()?.setText(`${e.name} · ${ago(age)}`);
+      e.setStale(age > STALE_MS);
+      e.popup.setDOMContent(createChip(e.name, ago(age), age <= STALE_MS));
     };
 
     const decorate = async (id: string, e: Entry) => {
       const { data } = await supabase
         .from("circle_profiles")
-        .select("display_name, avatar_url")
+        .select("display_name, avatar_url, avatar_type, avatar_emoji")
         .eq("id", id)
         .maybeSingle();
       if (!data || !alive) return;
-      e.name = data.display_name;
-      if (data.avatar_url) {
-        const img = document.createElement("img");
-        img.src = data.avatar_url;
-        img.referrerPolicy = "no-referrer";
-        img.className = "h-full w-full object-cover";
-        e.el.textContent = "";
-        e.el.appendChild(img);
-      } else {
-        e.el.textContent = data.display_name.charAt(0).toUpperCase();
-      }
+      const p = data as ProfileAvatarRow;
+      e.name = p.display_name ?? "Teman";
+      e.paint(resolveAvatar(p));
       refreshStyle(e);
     };
 
@@ -81,14 +78,26 @@ export default function OtherMarkers({
 
       let e = entries.get(loc.user_id);
       if (!e) {
-        const el = document.createElement("div");
-        el.className =
-          "flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-zinc-900 font-bold text-lime-300 shadow-lg";
-        el.textContent = "?";
-        const marker = new maplibregl.Marker({ element: el }).setPopup(
-          new maplibregl.Popup({ offset: 25 }),
-        );
-        e = { marker, el, name: "Teman", updatedAt: 0 };
+        const m = createMarkerEl("friend");
+        m.paint({ kind: "initial", letter: "?" });
+        const popup = new maplibregl.Popup({
+          closeButton: false,
+          offset: [0, -54],
+          anchor: "bottom",
+          className: "circlo-popup",
+        });
+        const marker = new maplibregl.Marker({
+          element: m.el,
+          anchor: "bottom",
+        }).setPopup(popup);
+        e = {
+          marker,
+          popup,
+          paint: m.paint,
+          setStale: m.setStale,
+          name: "Teman",
+          updatedAt: 0,
+        };
         entries.set(loc.user_id, e);
         decorate(loc.user_id, e);
       }
@@ -131,7 +140,6 @@ export default function OtherMarkers({
       )
       .subscribe();
 
-    // refresh status "terakhir dilihat" + sinkron ulang sebagai cadangan
     const timer = setInterval(() => {
       entries.forEach(refreshStyle);
       sync();
@@ -142,6 +150,7 @@ export default function OtherMarkers({
       clearInterval(timer);
       supabase.removeChannel(channel);
       entries.forEach((e) => e.marker.remove());
+      entries.clear();
     };
   }, [map, userId]);
 
@@ -150,7 +159,7 @@ export default function OtherMarkers({
     const e = entriesRef.current.get(focus.id);
     if (!e) return;
     map.flyTo({ center: e.marker.getLngLat(), zoom: 16 });
-    if (!e.marker.getPopup()?.isOpen()) e.marker.togglePopup();
+    if (!e.popup.isOpen()) e.marker.togglePopup();
   }, [focus, map]);
 
   return null;

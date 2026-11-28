@@ -8,11 +8,12 @@ import OtherMarkers from "@/components/OtherMarkers";
 import DemoBots from "@/components/DemoBots";
 import { LocateFixed } from "lucide-react";
 import { mapStyleUrl } from "@/lib/mapTheme";
+import { createMarkerEl } from "@/lib/markerEl";
+import type { AvatarData } from "@/lib/avatar";
 
 type Props = {
   userId: string;
-  name: string;
-  avatarUrl?: string | null;
+  avatar: AvatarData;
   sharing: boolean;
   demo?: boolean;
   focus?: { id: string; n: number } | null;
@@ -24,8 +25,7 @@ type Props = {
 
 export default function MapView({
   userId,
-  name,
-  avatarUrl,
+  avatar,
   sharing,
   demo,
   focus,
@@ -39,6 +39,12 @@ export default function MapView({
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null);
   const [myPos, setMyPos] = useState<[number, number] | null>(null);
   const lastPos = useRef<[number, number] | null>(null);
+  const avatarRef = useRef(avatar);
+  const paintRef = useRef<((a: AvatarData) => void) | null>(null);
+  useEffect(() => {
+    avatarRef.current = avatar;
+    paintRef.current?.(avatar);
+  }, [avatar]);
   const darkRef = useRef(!!dark);
   const appliedDark = useRef(!!dark);
   useEffect(() => {
@@ -93,21 +99,11 @@ export default function MapView({
     };
     const locateTimer = setTimeout(markLocated, 6000);
 
-    // elemen marker custom (avatar / inisial)
-    const el = document.createElement("div");
-    el.className =
-      "flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-brand font-bold shadow-lg";
-    if (avatarUrl) {
-      const img = document.createElement("img");
-      img.src = avatarUrl;
-      img.className = "h-full w-full object-cover";
-      img.referrerPolicy = "no-referrer";
-      el.appendChild(img);
-    } else {
-      el.textContent = name.charAt(0).toUpperCase();
-    }
+    const me = createMarkerEl("me");
+    me.paint(avatarRef.current);
+    paintRef.current = me.paint;
+    const marker = new maplibregl.Marker({ element: me.el, anchor: "bottom" });
 
-    const marker = new maplibregl.Marker({ element: el });
     let firstFix = true;
 
     const watchId = navigator.geolocation.watchPosition(
@@ -152,8 +148,9 @@ export default function MapView({
       navigator.geolocation.clearWatch(watchId);
       map.remove();
       clearTimeout(locateTimer);
+      paintRef.current = null;
     };
-  }, [name, avatarUrl]);
+  }, [userId]);
 
   useEffect(() => {
     if (!mapInstance || appliedDark.current === !!dark) return;

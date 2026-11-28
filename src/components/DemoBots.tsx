@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import * as maplibregl from "maplibre-gl";
+import { createChip, createMarkerEl } from "@/lib/markerEl";
 
 const BOTS = [
   { name: "Dina", radius: 120, speed: 0.00006, phase: 0 },
@@ -21,14 +22,18 @@ export default function DemoBots({
     const mPerLng = 111320 * Math.cos((lat0 * Math.PI) / 180);
 
     const markers = BOTS.map((b) => {
-      const el = document.createElement("div");
-      el.className =
-        "bg-zinc-900 text-lime-300 flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white font-bold shadow-lg";
-      el.textContent = b.name.charAt(0);
-      return new maplibregl.Marker({ element: el }).setPopup(
-        new maplibregl.Popup({ offset: 25 }).setText(
-          `${b.name} (demo) · baru saja`,
-        ),
+      const m = createMarkerEl("friend");
+      m.paint({ kind: "initial", letter: b.name.charAt(0) });
+      return new maplibregl.Marker({
+        element: m.el,
+        anchor: "bottom",
+      }).setPopup(
+        new maplibregl.Popup({
+          closeButton: false,
+          offset: [0, -54],
+          anchor: "bottom",
+          className: "circlo-popup",
+        }).setDOMContent(createChip(`${b.name} (demo)`, "baru saja", true)),
       );
     });
 
