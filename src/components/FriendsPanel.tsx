@@ -13,6 +13,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { distanceM, formatDistance } from "@/lib/distance";
+import AvatarView from "@/components/AvatarView";
+import {
+  resolveAvatar,
+  type AvatarData,
+  type ProfileAvatarRow,
+} from "@/lib/avatar";
 
 type Row = {
   id: string;
@@ -20,7 +26,7 @@ type Row = {
   addressee_id: string;
   status: "pending" | "accepted";
 };
-type Item = Row & { name: string; avatarUrl: string | null };
+type Item = Row & { name: string; avatar: AvatarData };
 export type Note = { text: string; ok: boolean; icon?: LucideIcon };
 
 export const warn = (text: string): Note => ({ text, ok: false });
@@ -81,29 +87,21 @@ export default function FriendsPanel({
       ? (
           await supabase
             .from("circle_profiles")
-            .select("id, display_name, avatar_url")
+            .select("id, display_name, avatar_url,avatar_type, avatar_emoji")
             .in("id", ids)
         ).data
       : [];
 
     const profiles = new Map(
-      (profs ?? []).map((p) => [
-        p.id,
-        {
-          name: p.display_name as string,
-          avatarUrl: (p.avatar_url as string | null) ?? null,
-        },
-      ]),
+      (profs ?? []).map((p) => [p.id, p as ProfileAvatarRow & { id: string }]),
     );
-
     setItems(
       list.map((r) => {
-        const profile = profiles.get(otherId(r));
-
+        const p = profiles.get(otherId(r));
         return {
           ...r,
-          name: profile?.name ?? "User",
-          avatarUrl: profile?.avatarUrl ?? null,
+          name: p?.display_name ?? "User",
+          avatar: resolveAvatar(p ?? {}),
         };
       }),
     );
@@ -299,23 +297,8 @@ export default function FriendsPanel({
                         : ""
                     }`}
                   >
-                    {/* Avatar teman */}
-                    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#d9f99d]">
-                      {i.avatarUrl ? (
-                        <img
-                          src={i.avatarUrl}
-                          alt={i.name}
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                          }}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-base font-extrabold text-[#365314]">
-                          {i.name.charAt(0).toUpperCase()}
-                        </div>
-                      )}
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#d9f99d] text-base">
+                      <AvatarView a={i.avatar} />
                     </div>
 
                     {/* Informasi teman */}

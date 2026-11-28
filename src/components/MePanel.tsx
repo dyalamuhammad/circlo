@@ -6,6 +6,7 @@ import {
   LogOut,
   MapPin,
   Moon,
+  Pencil,
   Sun,
   SunMoon,
   UserPlus,
@@ -16,6 +17,8 @@ import { reverseGeocode } from "@/lib/placeLabel";
 import NotifButton from "@/components/NotifButton";
 import { Notice, warn, type Note } from "@/components/FriendsPanel";
 import type { MapTheme } from "@/lib/mapTheme";
+import AvatarView from "@/components/AvatarView";
+import { EMOJIS, type AvatarData, type AvatarType } from "@/lib/avatar";
 
 const MESSAGES: Record<string, Note> = {
   requested: { text: "Permintaan terkirim", ok: true },
@@ -32,7 +35,6 @@ type Props = {
   isGuest: boolean;
   name: string;
   email: string | null;
-  avatarUrl: string | null;
   sharing: boolean;
   onToggleSharing: () => void;
   myLoc: { lat: number; lng: number } | null;
@@ -40,6 +42,9 @@ type Props = {
   onClose: () => void;
   mapTheme: MapTheme;
   onMapTheme: (t: MapTheme) => void;
+  avatar: AvatarData;
+  hasGooglePhoto: boolean;
+  onAvatar: (type: AvatarType, emoji: string | null) => Promise<void>;
 };
 
 export default function MePanel({
@@ -47,8 +52,10 @@ export default function MePanel({
   isGuest,
   name,
   email,
-  avatarUrl,
+  avatar,
+  hasGooglePhoto,
   sharing,
+  onAvatar,
   onToggleSharing,
   myLoc,
   onLogout,
@@ -62,6 +69,7 @@ export default function MePanel({
   const [msg, setMsg] = useState<Note | null>(null);
   const [copied, setCopied] = useState(false);
   const [place, setPlace] = useState("");
+  const [picking, setPicking] = useState(false);
 
   const lat = myLoc?.lat;
   const lng = myLoc?.lng;
@@ -120,23 +128,19 @@ export default function MePanel({
       <div className="space-y-4 text-sm">
         {/* Profil + lokasi */}
         <div className="glass-row flex items-center gap-3 rounded-2xl p-3">
-          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-[#d9f99d]">
-            {avatarUrl ? (
-              <img
-                src={avatarUrl}
-                alt={name}
-                referrerPolicy="no-referrer"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-lg font-extrabold text-[#365314]">
-                {name.charAt(0).toUpperCase()}
-              </div>
-            )}
-          </div>
+          <button
+            onClick={() => setPicking((v) => !v)}
+            aria-label="Ubah avatar"
+            aria-expanded={picking}
+            className="relative h-14 w-14 shrink-0 text-lg"
+          >
+            <span className="block h-full w-full overflow-hidden rounded-full bg-[#d9f99d]">
+              <AvatarView a={avatar} />
+            </span>
+            <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1a2e05] text-[#d9f99d]">
+              <Pencil size={11} />
+            </span>
+          </button>
           <div className="min-w-0">
             <p className="truncate text-base font-extrabold">{name}</p>
             <p className="truncate text-xs font-medium opacity-60">
@@ -148,7 +152,43 @@ export default function MePanel({
             </p>
           </div>
         </div>
-
+        {picking && (
+          <div className="glass-row rounded-2xl p-3">
+            <p className="mb-2 font-bold">Pilih avatar</p>
+            <div className="grid grid-cols-6 gap-1.5">
+              {EMOJIS.map((e) => (
+                <button
+                  key={e}
+                  onClick={() => onAvatar("emoji", e)}
+                  aria-label={`Emoji ${e}`}
+                  className={`flex h-10 items-center justify-center rounded-xl text-xl transition active:scale-95 ${
+                    avatar.kind === "emoji" && avatar.emoji === e
+                      ? "bg-[#1a2e05]/15 ring-2 ring-[#1a2e05]"
+                      : "bg-white/50"
+                  }`}
+                >
+                  {e}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 flex gap-2">
+              <button
+                onClick={() => onAvatar("initial", null)}
+                className="btn-glass flex-1 rounded-xl py-2 text-xs font-bold"
+              >
+                Pakai inisial
+              </button>
+              {hasGooglePhoto && (
+                <button
+                  onClick={() => onAvatar("google", null)}
+                  className="btn-glass flex-1 rounded-xl py-2 text-xs font-bold"
+                >
+                  Foto Google
+                </button>
+              )}
+            </div>
+          </div>
+        )}
         <div className="glass-row rounded-2xl p-3">
           <p className="mb-2 font-bold">Tampilan peta</p>
           <div

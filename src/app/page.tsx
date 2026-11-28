@@ -13,7 +13,11 @@ import SplashScreen from "@/components/SplashScreen";
 import BottomNav, { type Tab } from "@/components/BottomNav";
 import MePanel from "@/components/MePanel";
 import type { MapTheme } from "@/lib/mapTheme";
-import { resolveAvatar, type ProfileAvatarRow } from "@/lib/avatar";
+import {
+  resolveAvatar,
+  type AvatarType,
+  type ProfileAvatarRow,
+} from "@/lib/avatar";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 const MIN_SPLASH_MS = 2600;
@@ -31,7 +35,6 @@ export default function Home() {
   const [imgFailed, setImgFailed] = useState(false);
 
   const isGuest = user?.is_anonymous ?? false;
-  const avatarUrl = isGuest ? null : user?.user_metadata?.avatar_url;
   const initial = isGuest
     ? "T"
     : (user?.user_metadata?.full_name?.[0]?.toUpperCase() ?? "U");
@@ -83,6 +86,18 @@ export default function Home() {
       .from("circle_locations")
       .update({ sharing: next })
       .eq("user_id", user!.id);
+  };
+
+  const saveAvatar = async (type: AvatarType, emoji: string | null) => {
+    if (!user) return;
+    const { error } = await supabase
+      .from("circle_profiles")
+      .update({ avatar_type: type, avatar_emoji: emoji })
+      .eq("id", user.id);
+    if (error) return alert(error.message);
+    setProfile((p) =>
+      p ? { ...p, avatar_type: type, avatar_emoji: emoji } : p,
+    );
   };
 
   const [minDone, setMinDone] = useState(false);
@@ -192,7 +207,9 @@ export default function Home() {
                   : (user.user_metadata?.full_name ?? user.email ?? "Pengguna")
               }
               email={user.is_anonymous ? null : (user.email ?? null)}
-              avatarUrl={user.user_metadata?.avatar_url ?? null}
+              avatar={myAvatar}
+              hasGooglePhoto={!!profile?.avatar_url}
+              onAvatar={saveAvatar}
               sharing={sharing}
               onToggleSharing={toggleSharing}
               myLoc={myLoc}
