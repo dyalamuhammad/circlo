@@ -79,7 +79,12 @@ export default function MapView({
       style: mapStyleUrl(darkRef.current),
       center: [106.8456, -6.2088], // fallback: Jakarta
       zoom: 3,
+      attributionControl: false,
     });
+    map.addControl(
+      new maplibregl.AttributionControl({ compact: true }),
+      "bottom-left",
+    );
     setMapInstance(map);
     let located = false;
     let ready = false;
