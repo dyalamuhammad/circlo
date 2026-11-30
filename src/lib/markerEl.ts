@@ -4,11 +4,12 @@ export function createMarkerEl(kind: "me" | "friend") {
   const root = document.createElement("div");
   root.className = `circlo-marker ${kind === "me" ? "is-me" : "is-friend"}`;
 
-  if (kind === "me") {
-    const halo = document.createElement("div");
-    halo.className = "circlo-halo";
-    root.appendChild(halo);
-  }
+  const halo = document.createElement("div");
+  halo.className = "circlo-halo";
+  if (kind === "friend")
+    halo.style.animationDelay = `-${(Math.random() * 2.4).toFixed(2)}s`;
+  root.appendChild(halo);
+
   const avatar = document.createElement("div");
   avatar.className = "circlo-avatar";
   const tail = document.createElement("div");
