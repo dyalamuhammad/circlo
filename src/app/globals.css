@@ -306,3 +306,49 @@ button:focus-visible {
 .circlo-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
   border-left-color: #fff;
 }
+
+@keyframes toast-life {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+.toast-life {
+  height: 3px;
+  background: #1a2e05;
+  transform-origin: left;
+  animation: toast-life linear forwards;
+}
+
+@keyframes bell-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(20deg);
+  }
+  30% {
+    transform: rotate(-18deg);
+  }
+  45% {
+    transform: rotate(14deg);
+  }
+  60% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+.is-ringing svg {
+  animation: bell-ring 0.8s ease-in-out;
+  transform-origin: 50% 12%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-ringing svg {
+    animation: none;
+  }
+}

@@ -19,6 +19,7 @@ import {
   type AvatarData,
   type ProfileAvatarRow,
 } from "@/lib/avatar";
+import { toastPing } from "@/lib/toast";
 
 type Row = {
   id: string;
@@ -57,6 +58,23 @@ type Props = {
   myLoc: { lat: number; lng: number } | null;
 };
 
+function FriendSkeleton() {
+  return (
+    <div
+      className="glass-row flex min-h-[88px] items-center gap-3 rounded-2xl p-3"
+      aria-hidden="true"
+    >
+      <div className="h-12 w-12 shrink-0 animate-pulse rounded-full bg-[#1a2e05]/12" />
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="h-3.5 w-1/2 animate-pulse rounded-full bg-[#1a2e05]/12" />
+        <div className="h-3 w-3/4 animate-pulse rounded-full bg-[#1a2e05]/10" />
+        <div className="h-2.5 w-1/3 animate-pulse rounded-full bg-[#1a2e05]/10" />
+      </div>
+      <div className="h-10 w-10 shrink-0 animate-pulse rounded-xl bg-[#1a2e05]/10" />
+    </div>
+  );
+}
+
 export default function FriendsPanel({
   userId,
   isGuest,
@@ -71,7 +89,8 @@ export default function FriendsPanel({
     Record<string, { lat: number; lng: number; at: string }>
   >({});
   const [places, setPlaces] = useState<Record<string, string>>({});
-  const [pingMsg, setPingMsg] = useState<Note | null>(null);
+  const [ringing, setRinging] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const [pinging, setPinging] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -95,16 +114,6 @@ export default function FriendsPanel({
     const profiles = new Map(
       (profs ?? []).map((p) => [p.id, p as ProfileAvatarRow & { id: string }]),
     );
-    setItems(
-      list.map((r) => {
-        const p = profiles.get(otherId(r));
-        return {
-          ...r,
-          name: p?.display_name ?? "User",
-          avatar: resolveAvatar(p ?? {}),
-        };
-      }),
-    );
 
     const { data: locs } = await supabase
       .from("circle_locations")
@@ -119,10 +128,20 @@ export default function FriendsPanel({
         ]),
       ),
     );
+    setItems(
+      list.map((r) => {
+        const p = profiles.get(otherId(r));
+        return {
+          ...r,
+          name: p?.display_name ?? "User",
+          avatar: resolveAvatar(p ?? {}),
+        };
+      }),
+    );
   }, [supabase, userId]);
 
   useEffect(() => {
-    if (!isGuest) load();
+    if (!isGuest) load().finally(() => setLoading(false));
   }, [isGuest, load]);
 
   useEffect(() => {
@@ -149,9 +168,8 @@ export default function FriendsPanel({
     load();
   };
 
-  const ping = async (fid: string) => {
+  const ping = async (fid: string, name: string) => {
     setPinging(fid);
-    setPingMsg(null);
     try {
       const r = await fetch("/api/push/ping", {
         method: "POST",
@@ -159,15 +177,19 @@ export default function FriendsPanel({
         body: JSON.stringify({ friendId: fid }),
       });
       const j = await r.json();
-      setPingMsg(
+      const note =
         j.status === "rate_limited"
           ? warn(
               `Tunggu ${Math.ceil((j.retry_in ?? 60) / 60)} menit lagi sebelum ping lagi.`,
             )
-          : (PING_MESSAGES[j.status] ?? warn("Gagal mengirim ping.")),
-      );
+          : (PING_MESSAGES[j.status] ?? warn("Gagal mengirim ping."));
+      toastPing(note.ok ? `Ping terkirim ke ${name}` : note.text, note.ok);
+      if (note.ok) {
+        setRinging(fid);
+        setTimeout(() => setRinging(null), 900);
+      }
     } catch {
-      setPingMsg(warn("Gagal mengirim ping."));
+      toastPing("Gagal mengirim ping.", false);
     }
     setPinging(null);
   };
@@ -259,15 +281,19 @@ export default function FriendsPanel({
           <div>
             <p className="mb-2 font-bold">
               Teman{" "}
-              <span className="ml-1 rounded-full bg-[#1a2e05] px-2 py-0.5 text-xs text-[#d9f99d]">
-                {friends.length}
-              </span>
+              {!loading && (
+                <span className="ml-1 rounded-full bg-[#1a2e05] px-2 py-0.5 text-xs text-[#d9f99d]">
+                  {friends.length}
+                </span>
+              )}
             </p>
-            {pingMsg && <Notice note={pingMsg} />}
-            {friends.length === 0 && (
+
+            {!loading && friends.length === 0 && (
               <p className="font-medium opacity-60">Belum ada teman.</p>
             )}
-            <div className="mt-2 space-y-2">
+
+            <div className="mt-2 space-y-2" aria-busy={loading}>
+              {loading && [0, 1, 2].map((n) => <FriendSkeleton key={n} />)}
               {friends.map((i) => {
                 const fid =
                   i.requester_id === userId ? i.addressee_id : i.requester_id;
@@ -329,12 +355,14 @@ export default function FriendsPanel({
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          ping(fid);
+                          ping(fid, i.name);
                         }}
                         disabled={pinging === fid}
                         aria-label="Ping"
                         title="Ping"
-                        className="btn-glass flex h-10 w-10 items-center justify-center rounded-xl disabled:opacity-50"
+                        className={`btn-glass flex h-10 w-10 items-center justify-center rounded-xl disabled:opacity-50 ${
+                          ringing === fid ? "is-ringing" : ""
+                        }`}
                       >
                         <BellRing size={17} />
                       </button>

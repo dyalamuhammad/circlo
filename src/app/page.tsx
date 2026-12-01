@@ -18,6 +18,7 @@ import {
   type AvatarType,
   type ProfileAvatarRow,
 } from "@/lib/avatar";
+import ToastHost from "@/components/ToastHost";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 const MIN_SPLASH_MS = 2600;
@@ -223,6 +224,7 @@ export default function Home() {
             active={tab}
             onChange={(t) => setTab((cur) => (cur === t ? null : t))}
           />
+          <ToastHost />
           {!user.is_anonymous && <NotifBanner />}
           <IosInstallBanner />
         </main>
