@@ -8,7 +8,6 @@ import {
   CircleCheck,
   Info,
   MapPin,
-  Trash2,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -19,7 +18,8 @@ import {
   type AvatarData,
   type ProfileAvatarRow,
 } from "@/lib/avatar";
-import { toastPing } from "@/lib/toast";
+import { toastPing, toastUndo } from "@/lib/toast";
+import SwipeRow from "@/components/SwipeRow";
 
 type Row = {
   id: string;
@@ -91,6 +91,7 @@ export default function FriendsPanel({
   const [places, setPlaces] = useState<Record<string, string>>({});
   const [ringing, setRinging] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [leaving, setLeaving] = useState<Set<string>>(new Set());
   const [pinging, setPinging] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -167,6 +168,31 @@ export default function FriendsPanel({
     await supabase.from("circle_friendships").delete().eq("id", id);
     load();
   };
+
+  const swipeRemove = (i: Item) => {
+    setLeaving((s) => new Set(s).add(i.id));
+    toastUndo({
+      text: `${i.name} dihapus`,
+      onUndo: () =>
+        setLeaving((s) => {
+          const n = new Set(s);
+          n.delete(i.id);
+          return n;
+        }),
+      onCommit: async () => {
+        await supabase.from("circle_friendships").delete().eq("id", i.id);
+        window.dispatchEvent(new Event("circlo-friends-change"));
+      },
+    });
+  };
+
+  useEffect(() => {
+    const h = () => {
+      if (!isGuest) load();
+    };
+    window.addEventListener("circlo-friends-change", h);
+    return () => window.removeEventListener("circlo-friends-change", h);
+  }, [isGuest, load]);
 
   const ping = async (fid: string, name: string) => {
     setPinging(fid);
@@ -309,19 +335,13 @@ export default function FriendsPanel({
                 const lastSeen = isLive ? agoLabel(info[fid].at) : null;
 
                 return (
-                  <div
+                  <SwipeRow
                     key={i.id}
-                    role={isLive ? "button" : undefined}
-                    tabIndex={isLive ? 0 : undefined}
-                    onClick={() => isLive && onLocate(fid)}
-                    onKeyDown={(e) =>
-                      isLive && e.key === "Enter" && onLocate(fid)
-                    }
-                    className={`glass-row flex min-h-[88px] items-center gap-3 rounded-2xl p-3 ${
-                      isLive
-                        ? "cursor-pointer transition active:scale-[0.98]"
-                        : ""
-                    }`}
+                    label={i.name}
+                    leaving={leaving.has(i.id)}
+                    canActivate={isLive}
+                    onActivate={() => onLocate(fid)}
+                    onDelete={() => swipeRemove(i)}
                   >
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#d9f99d] text-base">
                       <AvatarView a={i.avatar} />
@@ -366,23 +386,16 @@ export default function FriendsPanel({
                       >
                         <BellRing size={17} />
                       </button>
-
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          remove(i.id);
-                        }}
-                        aria-label="Hapus teman"
-                        title="Hapus"
-                        className="btn-glass flex h-10 w-10 items-center justify-center rounded-xl"
-                      >
-                        <Trash2 size={17} />
-                      </button>
                     </div>
-                  </div>
+                  </SwipeRow>
                 );
               })}
             </div>
+            {!loading && friends.length > 0 && (
+              <p className="mt-2.5 text-center text-[11px] font-semibold opacity-55">
+                ← Geser kartu untuk menghapus teman →
+              </p>
+            )}
           </div>
         </div>
       )}

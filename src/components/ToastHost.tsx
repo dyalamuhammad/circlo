@@ -75,9 +75,11 @@ export default function ToastHost() {
       <div
         role="status"
         aria-live="polite"
-        className={`glass-bar pointer-events-none fixed left-1/2 top-[calc(1rem+env(safe-area-inset-top,0px))] z-[60] flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold text-[#1a2e05] transition duration-300 ${
-          pingOn ? "translate-y-0 opacity-100" : "-translate-y-[220%] opacity-0"
-        }`}
+        className={`glass-bar pointer-events-none fixed left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold text-[#1a2e05] transition duration-300 ${
+          undoOn
+            ? "top-[calc(5.5rem+env(safe-area-inset-top,0px))]"
+            : "top-[calc(1rem+env(safe-area-inset-top,0px))]"
+        } ${pingOn ? "translate-y-0 opacity-100" : "-translate-y-[220%] opacity-0"}`}
       >
         {ping?.ok ? <CircleCheck size={16} /> : <Info size={16} />}
         {ping?.text}
@@ -86,10 +88,10 @@ export default function ToastHost() {
       <div
         role="status"
         aria-live="polite"
-        className={`glass-bar fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] left-1/2 z-[35] w-[calc(100%-1.5rem)] max-w-sm -translate-x-1/2 overflow-hidden rounded-2xl text-[#1a2e05] transition duration-300 ${
+        className={`glass-bar fixed left-1/2 top-[calc(1rem+env(safe-area-inset-top,0px))] z-[55] w-[calc(100%-1.5rem)] max-w-sm -translate-x-1/2 overflow-hidden rounded-2xl text-[#1a2e05] transition duration-300 ${
           undoOn
             ? "translate-y-0 opacity-100"
-            : "pointer-events-none translate-y-[140%] opacity-0"
+            : "pointer-events-none -translate-y-[160%] opacity-0"
         }`}
       >
         <div className="flex items-center justify-between gap-3 p-3.5 pl-4">

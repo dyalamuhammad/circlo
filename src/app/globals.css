@@ -352,3 +352,53 @@ button:focus-visible {
     animation: none;
   }
 }
+
+.swipe-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  max-height: 140px;
+  transition:
+    opacity 0.25s,
+    max-height 0.3s 0.05s,
+    margin 0.3s;
+}
+.swipe-wrap.is-leaving {
+  opacity: 0;
+  max-height: 0;
+  margin: 0 !important;
+  pointer-events: none;
+}
+.swipe-under {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--w, 0px);
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  overflow: hidden;
+  white-space: nowrap;
+  background: #1a2e05;
+  color: #d9f99d;
+  opacity: var(--p, 0);
+}
+.swipe-wrap[data-dir="l"] .swipe-under {
+  right: 0;
+  justify-content: flex-end;
+}
+.swipe-wrap[data-dir="r"] .swipe-under {
+  left: 0;
+  justify-content: flex-start;
+}
+.swipe-row {
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.3s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.swipe-row.is-dragging {
+  transition: none;
+}
