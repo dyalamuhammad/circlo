@@ -402,3 +402,57 @@ button:focus-visible {
 .swipe-row.is-dragging {
   transition: none;
 }
+
+/* Hide scrollbar di EmojiPicker */
+.epr-body,
+.epr-emoji-list {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+.epr-body::-webkit-scrollbar,
+.epr-emoji-list::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+/* Make emoji picker background transparent */
+.epr-main {
+  background: transparent !important;
+  border: none !important;
+}
+
+.epr-body {
+  background: transparent !important;
+}
+
+.epr-search-container input {
+  background: rgba(255, 255, 255, 0.5) !important;
+}
+
+[data-theme="dark"] .epr-search-container input {
+  background: rgba(0, 0, 0, 0.3) !important;
+  color: #fff !important;
+}
+
+/* Header area */
+.epr-header {
+  background: transparent !important;
+}
+
+/* Hover state emoji */
+.epr-emoji:hover {
+  background: rgba(0, 0, 0, 0.05) !important;
+}
+
+[data-theme="dark"] .epr-emoji:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Hide category label */
+.epr-emoji-category-label {
+  display: none !important;
+}
+
+/* Hide preview bar di bawah */
+[data-epr-part="preview"] {
+  display: none !important;
+}

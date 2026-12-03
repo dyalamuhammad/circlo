@@ -18,7 +18,8 @@ import NotifButton from "@/components/NotifButton";
 import { Notice, warn, type Note } from "@/components/FriendsPanel";
 import type { MapTheme } from "@/lib/mapTheme";
 import AvatarView from "@/components/AvatarView";
-import { EMOJIS, type AvatarData, type AvatarType } from "@/lib/avatar";
+import { type AvatarData, type AvatarType } from "@/lib/avatar";
+import EmojiPicker, { EmojiClickData, Theme } from "emoji-picker-react";
 
 const MESSAGES: Record<string, Note> = {
   requested: { text: "Permintaan terkirim", ok: true },
@@ -108,6 +109,11 @@ export default function MePanel({
     setTimeout(() => setCopied(false), 1500);
   };
 
+  // Handler saat user pilih emoji dari picker
+  const handleEmojiClick = (emojiData: EmojiClickData) => {
+    onAvatar("emoji", emojiData.emoji);
+  };
+
   const placeText = !myLoc
     ? "Lokasi belum terdeteksi"
     : place || "Lokasi terdeteksi";
@@ -152,26 +158,24 @@ export default function MePanel({
             </p>
           </div>
         </div>
+
         {picking && (
           <div className="glass-row rounded-2xl p-3">
             <p className="mb-2 font-bold">Pilih avatar</p>
-            <div className="grid grid-cols-6 gap-1.5">
-              {EMOJIS.map((e) => (
-                <button
-                  key={e}
-                  onClick={() => onAvatar("emoji", e)}
-                  aria-label={`Emoji ${e}`}
-                  className={`flex h-10 items-center justify-center rounded-xl text-xl transition active:scale-95 ${
-                    avatar.kind === "emoji" && avatar.emoji === e
-                      ? "bg-[#1a2e05]/15 ring-2 ring-[#1a2e05]"
-                      : "bg-white/50"
-                  }`}
-                >
-                  {e}
-                </button>
-              ))}
+
+            {/* Emoji Picker menggantikan grid lama */}
+            <div className="flex justify-center">
+              <EmojiPicker
+                onEmojiClick={handleEmojiClick}
+                theme={Theme.LIGHT}
+                width="100%"
+                height="550px"
+                lazyLoadEmojis
+                searchPlaceholder="Cari emoji..."
+              />
             </div>
-            <div className="mt-2 flex gap-2">
+
+            <div className="mt-3 flex gap-2">
               <button
                 onClick={() => onAvatar("initial", null)}
                 className="btn-glass flex-1 rounded-xl py-2 text-xs font-bold"
@@ -189,6 +193,7 @@ export default function MePanel({
             </div>
           </div>
         )}
+
         <div className="glass-row rounded-2xl p-3">
           <p className="mb-2 font-bold">Tampilan peta</p>
           <div
