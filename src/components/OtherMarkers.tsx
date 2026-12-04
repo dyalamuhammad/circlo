@@ -57,7 +57,9 @@ export default function OtherMarkers({
     const decorate = async (id: string, e: Entry) => {
       const { data } = await supabase
         .from("circle_profiles")
-        .select("display_name, avatar_url, avatar_type, avatar_emoji")
+        .select(
+          "display_name, avatar_url, avatar_type, avatar_emoji, avatar_background",
+        )
         .eq("id", id)
         .maybeSingle();
       if (!data || !alive) return;
@@ -79,7 +81,7 @@ export default function OtherMarkers({
       let e = entries.get(loc.user_id);
       if (!e) {
         const m = createMarkerEl("friend");
-        m.paint({ kind: "initial", letter: "?" });
+        m.paint({ kind: "initial", letter: "?", background: "bg-[#d9f99d]" });
         const popup = new maplibregl.Popup({
           closeButton: false,
           offset: [0, -54],

@@ -107,7 +107,9 @@ export default function FriendsPanel({
       ? (
           await supabase
             .from("circle_profiles")
-            .select("id, display_name, avatar_url,avatar_type, avatar_emoji")
+            .select(
+              "id, display_name, avatar_url,avatar_type, avatar_emoji, avatar_background",
+            )
             .in("id", ids)
         ).data
       : [];
@@ -343,7 +345,9 @@ export default function FriendsPanel({
                     onActivate={() => onLocate(fid)}
                     onDelete={() => swipeRemove(i)}
                   >
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#d9f99d] text-base">
+                    <div
+                      className={`h-12 w-12 shrink-0 overflow-hidden rounded-full ${i.avatar.background} text-base`}
+                    >
                       <AvatarView a={i.avatar} />
                     </div>
 

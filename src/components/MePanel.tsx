@@ -18,8 +18,12 @@ import NotifButton from "@/components/NotifButton";
 import { Notice, warn, type Note } from "@/components/FriendsPanel";
 import type { MapTheme } from "@/lib/mapTheme";
 import AvatarView from "@/components/AvatarView";
-import { type AvatarData, type AvatarType } from "@/lib/avatar";
 import EmojiPicker, { EmojiClickData, Theme } from "emoji-picker-react";
+import {
+  AVATAR_GRADIENTS,
+  type AvatarData,
+  type AvatarType,
+} from "@/lib/avatar";
 
 const MESSAGES: Record<string, Note> = {
   requested: { text: "Permintaan terkirim", ok: true },
@@ -45,7 +49,11 @@ type Props = {
   onMapTheme: (t: MapTheme) => void;
   avatar: AvatarData;
   hasGooglePhoto: boolean;
-  onAvatar: (type: AvatarType, emoji: string | null) => Promise<void>;
+  onAvatar: (
+    type: AvatarType,
+    emoji: string | null,
+    background?: string,
+  ) => Promise<void>;
 };
 
 export default function MePanel({
@@ -71,6 +79,7 @@ export default function MePanel({
   const [copied, setCopied] = useState(false);
   const [place, setPlace] = useState("");
   const [picking, setPicking] = useState(false);
+  const [avatarTab, setAvatarTab] = useState<"emoji" | "bg" | "other">("emoji");
 
   const lat = myLoc?.lat;
   const lng = myLoc?.lng;
@@ -140,7 +149,9 @@ export default function MePanel({
             aria-expanded={picking}
             className="relative h-14 w-14 shrink-0 text-lg"
           >
-            <span className="block h-full w-full overflow-hidden rounded-full bg-[#d9f99d]">
+            <span
+              className={`block h-full w-full overflow-hidden rounded-full  ${avatar.background}`}
+            >
               <AvatarView a={avatar} />
             </span>
             <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1a2e05] text-[#d9f99d]">
@@ -161,36 +172,87 @@ export default function MePanel({
 
         {picking && (
           <div className="glass-row rounded-2xl p-3">
-            <p className="mb-2 font-bold">Pilih avatar</p>
-
-            {/* Emoji Picker menggantikan grid lama */}
-            <div className="flex justify-center">
-              <EmojiPicker
-                onEmojiClick={handleEmojiClick}
-                theme={Theme.LIGHT}
-                width="100%"
-                height="550px"
-                lazyLoadEmojis
-                searchPlaceholder="Cari emoji..."
-              />
+            {/* Tab Navigation */}
+            <div
+              className="mb-3 flex gap-1 rounded-xl bg-[#1a2e05]/10 p-1"
+              role="tablist"
+              aria-label="Pilih avatar"
+            >
+              {[
+                { id: "emoji", label: "Emoji" },
+                { id: "bg", label: "Background" },
+                { id: "other", label: "Lainnya" },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={avatarTab === tab.id}
+                  onClick={() => setAvatarTab(tab.id as any)}
+                  className={`flex flex-1 items-center justify-center rounded-lg py-2 text-xs font-bold transition ${
+                    avatarTab === tab.id
+                      ? "bg-[#1a2e05] text-[#d9f99d]"
+                      : "text-[#1a2e05]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
-            <div className="mt-3 flex gap-2">
-              <button
-                onClick={() => onAvatar("initial", null)}
-                className="btn-glass flex-1 rounded-xl py-2 text-xs font-bold"
-              >
-                Pakai inisial
-              </button>
-              {hasGooglePhoto && (
+            {/* Tab Content */}
+            {avatarTab === "emoji" && (
+              <div className="flex justify-center">
+                <EmojiPicker
+                  onEmojiClick={handleEmojiClick}
+                  theme={Theme.LIGHT}
+                  width="100%"
+                  height="280px"
+                  lazyLoadEmojis
+                  searchPlaceholder="Cari emoji..."
+                />
+              </div>
+            )}
+
+            {avatarTab === "bg" && (
+              <div className="grid grid-cols-8 gap-1.5">
+                {AVATAR_GRADIENTS.map((bg) => (
+                  <button
+                    key={bg}
+                    onClick={() =>
+                      onAvatar(
+                        avatar.kind === "emoji" ? "emoji" : "initial",
+                        avatar.kind === "emoji" ? (avatar as any).emoji : null,
+                        `bg-gradient-to-br ${bg}`,
+                      )
+                    }
+                    className={`h-8 w-full rounded-lg bg-gradient-to-br ${bg} transition active:scale-95 ${
+                      avatar.background === `bg-gradient-to-br ${bg}`
+                        ? "ring-2 ring-[#1a2e05]"
+                        : ""
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+
+            {avatarTab === "other" && (
+              <div className="flex flex-col gap-2">
                 <button
-                  onClick={() => onAvatar("google", null)}
+                  onClick={() => onAvatar("initial", null)}
                   className="btn-glass flex-1 rounded-xl py-2 text-xs font-bold"
                 >
-                  Foto Google
+                  Pakai inisial
                 </button>
-              )}
-            </div>
+                {hasGooglePhoto && (
+                  <button
+                    onClick={() => onAvatar("google", null)}
+                    className="btn-glass flex-1 rounded-xl py-2 text-xs font-bold"
+                  >
+                    Foto Google
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         )}
 

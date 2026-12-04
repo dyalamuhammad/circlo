@@ -20,6 +20,7 @@ export function createMarkerEl(kind: "me" | "friend") {
 
   const paint = (a: AvatarData) => {
     avatar.replaceChildren();
+    avatar.className = `circlo-avatar ${a.background}`;
     avatar.classList.remove("is-emoji");
     if (a.kind === "photo") {
       const img = document.createElement("img");

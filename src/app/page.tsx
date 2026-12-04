@@ -47,7 +47,9 @@ export default function Home() {
       await ensureProfile(supabase, data.user);
       const { data: prof } = await supabase
         .from("circle_profiles")
-        .select("display_name, avatar_url, avatar_type, avatar_emoji")
+        .select(
+          "display_name, avatar_url, avatar_type, avatar_emoji, avatar_background",
+        )
         .eq("id", data.user.id)
         .maybeSingle();
       if (prof) setProfile(prof as ProfileAvatarRow);
@@ -89,16 +91,22 @@ export default function Home() {
       .eq("user_id", user!.id);
   };
 
-  const saveAvatar = async (type: AvatarType, emoji: string | null) => {
+  const saveAvatar = async (
+    type: AvatarType,
+    emoji: string | null,
+    background?: string,
+  ) => {
     if (!user) return;
+    const updateData: any = { avatar_type: type, avatar_emoji: emoji };
+    if (background) updateData.avatar_background = background;
+
     const { error } = await supabase
       .from("circle_profiles")
-      .update({ avatar_type: type, avatar_emoji: emoji })
+      .update(updateData)
       .eq("id", user.id);
+
     if (error) return alert(error.message);
-    setProfile((p) =>
-      p ? { ...p, avatar_type: type, avatar_emoji: emoji } : p,
-    );
+    setProfile((p) => (p ? { ...p, ...updateData } : p));
   };
 
   const [minDone, setMinDone] = useState(false);

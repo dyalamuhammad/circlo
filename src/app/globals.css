@@ -210,11 +210,9 @@ button:focus-visible {
   font-size: 20px;
 }
 .is-me .circlo-avatar {
-  background: linear-gradient(135deg, #d9f99d, #a3e635);
   color: #1a2e05;
 }
 .is-friend .circlo-avatar {
-  background: #d9f99d;
   color: #365314;
 }
 .circlo-tail {

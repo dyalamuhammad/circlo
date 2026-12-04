@@ -23,7 +23,11 @@ export default function DemoBots({
 
     const markers = BOTS.map((b) => {
       const m = createMarkerEl("friend");
-      m.paint({ kind: "initial", letter: b.name.charAt(0) });
+      m.paint({
+        kind: "initial",
+        letter: b.name.charAt(0),
+        background: "bg-[#d9f99d]",
+      });
       return new maplibregl.Marker({
         element: m.el,
         anchor: "bottom",
