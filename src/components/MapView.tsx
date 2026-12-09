@@ -167,7 +167,12 @@ export default function MapView({
     <>
       <div ref={containerRef} className="h-full w-full" />
       {mapInstance && (
-        <OtherMarkers map={mapInstance} userId={userId} focus={focus ?? null} />
+        <OtherMarkers
+          map={mapInstance}
+          userId={userId}
+          focus={focus ?? null}
+          myPosRef={lastPos}
+        />
       )}{" "}
       {mapInstance && demo && myPos && (
         <DemoBots map={mapInstance} center={myPos} />

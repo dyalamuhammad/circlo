@@ -4,6 +4,8 @@ import * as maplibregl from "maplibre-gl";
 import { createClient } from "@/lib/supabase/client";
 import { resolveAvatar, type ProfileAvatarRow } from "@/lib/avatar";
 import { createChip, createMarkerEl } from "@/lib/markerEl";
+import type { AvatarData } from "@/lib/avatar";
+import { distM, nextState, emitProximity, type Prox } from "@/lib/proximity";
 
 type Loc = {
   user_id: string;
@@ -19,9 +21,15 @@ type Entry = {
   setStale: (s: boolean) => void;
   name: string;
   updatedAt: number;
+  setProximity: (s: Prox) => void;
+  avatar: AvatarData | null;
+  ready: boolean;
+  prox: Prox;
 };
 
 const STALE_MS = 2 * 60 * 1000;
+
+const RANK = { far: 0, near: 1, meet: 2 } as const;
 
 function ago(ms: number) {
   const m = Math.floor(ms / 60000);
@@ -36,10 +44,12 @@ export default function OtherMarkers({
   map,
   userId,
   focus,
+  myPosRef,
 }: {
   map: maplibregl.Map;
   userId: string;
   focus: { id: string; n: number } | null;
+  myPosRef: { current: [number, number] | null };
 }) {
   const entriesRef = useRef<Map<string, Entry>>(new Map());
 
@@ -65,8 +75,12 @@ export default function OtherMarkers({
       if (!data || !alive) return;
       const p = data as ProfileAvatarRow;
       e.name = p.display_name ?? "Teman";
-      e.paint(resolveAvatar(p));
+      const a = resolveAvatar(p);
+      e.avatar = a;
+      e.paint(a);
+      e.ready = true;
       refreshStyle(e);
+      evaluate();
     };
 
     const remove = (id: string) => {
@@ -74,38 +88,88 @@ export default function OtherMarkers({
       entries.delete(id);
     };
 
+    const openedAt = Date.now();
+    let heroDone = false;
+
+    const evaluate = () => {
+      const me = myPosRef.current;
+      if (!me || !alive) return;
+      const risers: { e: Entry; id: string; d: number; to: Prox }[] = [];
+      entries.forEach((e, id) => {
+        if (!e.ready) return;
+        const p = e.marker.getLngLat();
+        const d = Math.round(distM(me, [p.lng, p.lat]));
+        const stale = Date.now() - e.updatedAt > STALE_MS;
+        const next = stale ? "far" : nextState(d, e.prox);
+        if (next === e.prox) return;
+        if (RANK[next] > RANK[e.prox]) risers.push({ e, id, d, to: next });
+        e.prox = next;
+        e.setProximity(next);
+      });
+      if (!risers.length) return;
+      risers.sort((a, b) => a.d - b.d); // hanya yang terdekat
+      const r = risers[0];
+      const hero = !heroDone && r.to === "meet";
+      if (hero) heroDone = true;
+      emitProximity({
+        id: r.id,
+        name: r.e.name,
+        avatar: r.e.avatar!,
+        d: r.d,
+        level: r.to === "meet" ? "meet" : "near",
+        hero,
+      });
+    };
+
     const upsert = (loc: Loc) => {
       if (!alive || loc.user_id === userId) return;
       if (!loc.sharing) return remove(loc.user_id);
 
-      let e = entries.get(loc.user_id);
+      let e: Entry | undefined = entries.get(loc.user_id);
       if (!e) {
         const m = createMarkerEl("friend");
-        m.paint({ kind: "initial", letter: "?", background: "bg-[#d9f99d]" });
+
+        m.paint({
+          kind: "initial",
+          letter: "?",
+          background: "bg-[#d9f99d]",
+        });
+
         const popup = new maplibregl.Popup({
           closeButton: false,
           offset: [0, -54],
           anchor: "bottom",
           className: "circlo-popup",
         });
+
         const marker = new maplibregl.Marker({
           element: m.el,
           anchor: "bottom",
         }).setPopup(popup);
-        e = {
+
+        const newEntry: Entry = {
           marker,
           popup,
           paint: m.paint,
           setStale: m.setStale,
           name: "Teman",
           updatedAt: 0,
+          setProximity: m.setProximity ?? (() => {}),
+          avatar: null,
+          ready: false,
+          prox: "far",
         };
-        entries.set(loc.user_id, e);
-        decorate(loc.user_id, e);
+
+        entries.set(loc.user_id, newEntry);
+        decorate(loc.user_id, newEntry);
+
+        e = newEntry;
       }
+      if (!e) return;
       e.updatedAt = new Date(loc.updated_at).getTime();
       e.marker.setLngLat([loc.lng, loc.lat]).addTo(map);
       refreshStyle(e);
+      evaluate();
     };
 
     const sync = async () => {
@@ -146,6 +210,8 @@ export default function OtherMarkers({
       entries.forEach(refreshStyle);
       sync();
     }, 30000);
+
+    const proxTimer = setInterval(evaluate, 5000);
 
     return () => {
       alive = false;

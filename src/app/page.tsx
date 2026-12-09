@@ -19,6 +19,7 @@ import {
   type ProfileAvatarRow,
 } from "@/lib/avatar";
 import ToastHost from "@/components/ToastHost";
+import ProximityHost from "@/components/ProximityHost";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 const MIN_SPLASH_MS = 2600;
@@ -233,6 +234,7 @@ export default function Home() {
             onChange={(t) => setTab((cur) => (cur === t ? null : t))}
           />
           <ToastHost />
+          <ProximityHost ready={!showSplash} />
           {!user.is_anonymous && <NotifBanner />}
           <IosInstallBanner />
         </main>
