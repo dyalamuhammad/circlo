@@ -6,6 +6,7 @@ import { resolveAvatar, type ProfileAvatarRow } from "@/lib/avatar";
 import { createChip, createMarkerEl } from "@/lib/markerEl";
 import type { AvatarData } from "@/lib/avatar";
 import { distM, nextState, emitProximity, type Prox } from "@/lib/proximity";
+import { createGroupChip } from "@/lib/groupChip";
 
 type Loc = {
   user_id: string;
@@ -45,11 +46,13 @@ export default function OtherMarkers({
   userId,
   focus,
   myPosRef,
+  onOpenFriends,
 }: {
   map: maplibregl.Map;
   userId: string;
   focus: { id: string; n: number } | null;
   myPosRef: { current: [number, number] | null };
+  onOpenFriends?: () => void;
 }) {
   const entriesRef = useRef<Map<string, Entry>>(new Map());
 
@@ -91,6 +94,80 @@ export default function OtherMarkers({
     const openedAt = Date.now();
     let heroDone = false;
 
+    type Group = {
+      marker: maplibregl.Marker;
+      popup: maplibregl.Popup;
+      paint: ReturnType<typeof createMarkerEl>["paint"];
+      setCount: (n: number) => void;
+      nearestId: string;
+    };
+    const grp: { cur: Group | null } = { cur: null };
+
+    const updateGroup = (me: [number, number]) => {
+      const mem: { id: string; e: Entry; d: number; ll: maplibregl.LngLat }[] =
+        [];
+      entries.forEach((e, id) => {
+        e.marker.getElement().classList.remove("is-grouped");
+        if (e.prox !== "meet" || !e.ready || !e.avatar) return;
+        const ll = e.marker.getLngLat();
+        mem.push({ id, e, ll, d: Math.round(distM(me, [ll.lng, ll.lat])) });
+      });
+
+      // 🔍 DEBUG: Buka Console browser (F12) untuk melihat ini
+      console.log("DEBUG Group: Jumlah teman 'meet' =", mem.length);
+      console.log(
+        "DEBUG Group: Status prox semua teman:",
+        Array.from(entries.values()).map((e) => ({
+          name: e.name,
+          prox: e.prox,
+        })),
+      );
+
+      if (mem.length < 1) {
+        grp.cur?.marker.remove();
+        grp.cur = null;
+        return;
+      }
+      mem.forEach((m) => m.e.marker.getElement().classList.add("is-grouped"));
+      mem.sort((a, b) => a.d - b.d);
+
+      if (!grp.cur) {
+        const g = createMarkerEl("friend");
+        g.setProximity("meet");
+        const popup = new maplibregl.Popup({
+          closeButton: false,
+          offset: [0, -54],
+          anchor: "bottom",
+          className: "circlo-popup",
+        });
+        const marker = new maplibregl.Marker({
+          element: g.el,
+          anchor: "bottom",
+        }).setPopup(popup);
+        grp.cur = {
+          marker,
+          popup,
+          paint: g.paint,
+          setCount: g.setCount,
+          nearestId: "",
+        };
+      }
+      const g = grp.cur;
+      const lng = mem.reduce((s, m) => s + m.ll.lng, 0) / mem.length;
+      const lat = mem.reduce((s, m) => s + m.ll.lat, 0) / mem.length;
+      g.marker.setLngLat([lng, lat]).addTo(map);
+      g.setCount(mem.length + 1);
+      if (g.nearestId !== mem[0].id) {
+        g.nearestId = mem[0].id;
+        g.paint(mem[0].e.avatar!); // avatar teman terdekat denganmu
+      }
+      g.popup.setDOMContent(
+        createGroupChip(
+          mem.map((m) => ({ name: m.e.name, d: m.d, avatar: m.e.avatar })),
+        ),
+      );
+    };
+
     const evaluate = () => {
       const me = myPosRef.current;
       if (!me || !alive) return;
@@ -106,6 +183,7 @@ export default function OtherMarkers({
         e.prox = next;
         e.setProximity(next);
       });
+      updateGroup(me);
       if (!risers.length) return;
       risers.sort((a, b) => a.d - b.d); // hanya yang terdekat
       const r = risers[0];
@@ -146,6 +224,10 @@ export default function OtherMarkers({
           element: m.el,
           anchor: "bottom",
         }).setPopup(popup);
+
+        m.el.addEventListener("click", () => {
+          onOpenFriends?.();
+        });
 
         const newEntry: Entry = {
           marker,
@@ -216,8 +298,10 @@ export default function OtherMarkers({
     return () => {
       alive = false;
       clearInterval(timer);
+      clearInterval(proxTimer);
       supabase.removeChannel(channel);
       entries.forEach((e) => e.marker.remove());
+      grp.cur?.marker.remove();
       entries.clear();
     };
   }, [map, userId]);
@@ -227,7 +311,10 @@ export default function OtherMarkers({
     const e = entriesRef.current.get(focus.id);
     if (!e) return;
     map.flyTo({ center: e.marker.getLngLat(), zoom: 16 });
-    if (!e.popup.isOpen()) e.marker.togglePopup();
+    if (!e.popup.isOpen()) {
+      e.marker.togglePopup();
+      onOpenFriends?.();
+    }
   }, [focus, map]);
 
   return null;

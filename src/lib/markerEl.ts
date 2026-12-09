@@ -77,8 +77,14 @@ export function createMarkerEl(kind: "me" | "friend") {
 
   const setStale = (stale: boolean) => root.classList.toggle("is-stale", stale);
   const setProximity = (s: "far" | "near" | "meet") => (root.dataset.s = s);
-  return { el: root, paint, setStale, setProximity };
-  return { el: root, paint, setStale };
+  const countEl = el("circlo-count");
+  root.appendChild(countEl);
+  const setCount = (n: number) => {
+    countEl.textContent = String(n);
+    root.classList.toggle("has-count", n >= 1);
+    root.dataset.count = String(n); // Tambahkan ini untuk CSS selector
+  };
+  return { el: root, paint, setStale, setProximity, setCount };
 }
 
 export function createChip(name: string, ageText: string, fresh: boolean) {

@@ -21,6 +21,7 @@ type Props = {
   onReady?: () => void;
   onProgress?: (s: "style" | "located") => void;
   dark?: boolean;
+  onOpenFriends?: () => void;
 };
 
 export default function MapView({
@@ -32,6 +33,7 @@ export default function MapView({
   onPosition,
   onReady,
   onProgress,
+  onOpenFriends,
   dark,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -172,6 +174,7 @@ export default function MapView({
           userId={userId}
           focus={focus ?? null}
           myPosRef={lastPos}
+          onOpenFriends={onOpenFriends}
         />
       )}{" "}
       {mapInstance && demo && myPos && (

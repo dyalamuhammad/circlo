@@ -877,3 +877,99 @@ button:focus-visible {
     animation: none;
   }
 }
+
+/* Sembunyikan marker individu saat bergabung */
+.circlo-marker.is-grouped {
+  display: none !important;
+}
+
+/* Badge angka di pojok kanan atas */
+.circlo-count {
+  display: none !important; /* Force hide default */
+  position: absolute;
+  z-index: 10;
+  top: -6px;
+  right: -6px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #1a2e05;
+  background: linear-gradient(160deg, #ffb02e, #ff5a1a);
+  box-shadow: 0 2px 8px -1px rgba(255, 90, 26, 0.6);
+}
+
+/* Paksa muncul saat ada class has-count */
+.circlo-marker.has-count .circlo-count {
+  display: flex !important;
+}
+
+/* Scaling avatar saat bergabung (efek membesar) */
+.circlo-marker.has-count .circlo-avatar {
+  transform: scale(1.25);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Scaling lebih besar kalau jumlah >= 4 */
+.circlo-marker.has-count[data-count="4"] .circlo-avatar,
+.circlo-marker.has-count[data-count="5"] .circlo-avatar,
+.circlo-marker.has-count[data-count="6"] .circlo-avatar {
+  transform: scale(1.3);
+}
+
+.gchip {
+  min-width: 190px;
+  color: #1a2e05;
+}
+.gchip-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.gchip-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.gchip-av {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  border: 2px solid #fff;
+}
+.gchip-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gchip-n {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+.gchip-d {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #ffe45c, #ff9a2e);
+}

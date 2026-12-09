@@ -191,6 +191,7 @@ export default function Home() {
             onPosition={setMyLoc}
             onReady={() => setMapReady(true)}
             onProgress={(s) => setStage((p) => ({ ...p, [s]: true }))}
+            onOpenFriends={() => setTab("friends")}
           />
 
           {tab === "friends" && (
