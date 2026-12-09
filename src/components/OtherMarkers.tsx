@@ -27,7 +27,7 @@ type Entry = {
   prox: Prox;
 };
 
-const STALE_MS = 2 * 60 * 1000;
+const STALE_MS = 60 * 60 * 1000;
 
 const RANK = { far: 0, near: 1, meet: 2 } as const;
 
