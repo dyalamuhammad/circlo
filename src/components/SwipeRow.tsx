@@ -18,6 +18,7 @@ type Props = {
   canActivate: boolean;
   onActivate: () => void;
   onDelete: () => void;
+  prox?: "far" | "near" | "meet";
 };
 
 export default function SwipeRow({
@@ -27,6 +28,7 @@ export default function SwipeRow({
   canActivate,
   onActivate,
   onDelete,
+  prox = "far",
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -105,6 +107,7 @@ export default function SwipeRow({
     <div
       ref={wrapRef}
       data-dir="l"
+      data-prox={prox}
       className={`swipe-wrap${leaving ? " is-leaving" : ""}`}
     >
       <div className="swipe-under" aria-hidden="true">

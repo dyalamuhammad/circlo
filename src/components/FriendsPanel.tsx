@@ -20,6 +20,8 @@ import {
 } from "@/lib/avatar";
 import { toastPing, toastUndo } from "@/lib/toast";
 import SwipeRow from "@/components/SwipeRow";
+import { proxOf, type Prox } from "@/lib/proximity";
+import { ensureSprite } from "@/lib/markerEl";
 
 type Row = {
   id: string;
@@ -158,6 +160,10 @@ export default function FriendsPanel({
     });
   }, [info, userId]);
 
+  useEffect(() => {
+    ensureSprite();
+  }, []);
+
   const accept = async (id: string) => {
     await supabase
       .from("circle_friendships")
@@ -229,6 +235,15 @@ export default function FriendsPanel({
     (i) => i.status === "pending" && i.requester_id === userId,
   );
   const friends = items.filter((i) => i.status === "accepted");
+
+  const proxRank = { meet: 0, near: 1, far: 2 } as const;
+  const proxOfFriend = (i: (typeof friends)[number]): Prox => {
+    const fid = i.requester_id === userId ? i.addressee_id : i.requester_id;
+    return live.has(fid) && myLoc ? proxOf(distanceM(myLoc, info[fid])) : "far";
+  };
+  const sorted = [...friends].sort(
+    (a, b) => proxRank[proxOfFriend(a)] - proxRank[proxOfFriend(b)],
+  );
 
   return (
     <div className="glass-panel absolute inset-x-3 bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))] z-20 mx-auto max-h-[65dvh] max-w-md overflow-y-auto rounded-[2rem] p-5 text-[#1a2e05]">
@@ -322,16 +337,15 @@ export default function FriendsPanel({
 
             <div className="mt-2 space-y-2" aria-busy={loading}>
               {loading && [0, 1, 2].map((n) => <FriendSkeleton key={n} />)}
-              {friends.map((i) => {
+              {sorted.map((i) => {
                 const fid =
                   i.requester_id === userId ? i.addressee_id : i.requester_id;
 
                 const isLive = live.has(fid);
 
-                const dist =
-                  isLive && myLoc
-                    ? formatDistance(distanceM(myLoc, info[fid]))
-                    : null;
+                const dm = isLive && myLoc ? distanceM(myLoc, info[fid]) : null;
+                const dist = dm !== null ? formatDistance(dm) : null;
+                const prox: Prox = dm !== null ? proxOf(dm) : "far";
 
                 const place = isLive ? places[fid] : null;
                 const lastSeen = isLive ? agoLabel(info[fid].at) : null;
@@ -344,11 +358,21 @@ export default function FriendsPanel({
                     canActivate={isLive}
                     onActivate={() => onLocate(fid)}
                     onDelete={() => swipeRemove(i)}
+                    prox={prox}
                   >
-                    <div
-                      className={`h-12 w-12 shrink-0 overflow-hidden rounded-full ${i.avatar.background} text-base`}
-                    >
-                      <AvatarView a={i.avatar} />
+                    <div className="av-fx relative shrink-0" data-prox={prox}>
+                      <div
+                        className={`fx-av h-12 w-12 overflow-hidden rounded-full ${i.avatar.background} text-base`}
+                      >
+                        <AvatarView a={i.avatar} />
+                      </div>
+                      {prox !== "far" && (
+                        <span className="fx-badge">
+                          <svg width="9" height="12">
+                            <use href="#circlo-flame" />
+                          </svg>
+                        </span>
+                      )}
                     </div>
 
                     {/* Informasi teman */}
@@ -368,9 +392,18 @@ export default function FriendsPanel({
                       <div className="mt-1 truncate text-xs font-semibold opacity-65">
                         {place ? `${place}` : "Lokasi tidak tersedia"}
                       </div>
-
-                      <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium opacity-55">
-                        {lastSeen}
+                      <div className="mt-1.5 flex items-center gap-2 text-[11px] font-medium">
+                        <span className="opacity-55">{lastSeen}</span>
+                        {prox !== "far" && (
+                          <span
+                            className={`fx-tag ${prox === "meet" ? "is-meet" : ""}`}
+                          >
+                            <svg width="9" height="12">
+                              <use href="#circlo-flame" />
+                            </svg>
+                            {prox === "meet" ? "Ketemuan" : "Dekat"}
+                          </span>
+                        )}
                       </div>
                     </div>
 

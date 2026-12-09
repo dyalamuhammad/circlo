@@ -7,7 +7,7 @@ const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden=
 <path d="M12 16c.7 2.6 4 4 4 7.5a4 4 0 0 1-8 0c0-1.8 1-3 2-4 .3 1 .8 1.5 1.5 1.7-.2-1.8.1-3.8.5-5.2z" fill="#fff6c2" opacity=".9"/>
 </symbol></defs></svg>`;
 
-function ensureSprite() {
+export function ensureSprite() {
   if (document.getElementById("circlo-sprite")) return;
   const d = document.createElement("div");
   d.id = "circlo-sprite";

@@ -765,3 +765,115 @@ button:focus-visible {
     opacity: 0;
   }
 }
+
+.av-fx::before,
+.av-fx::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 122, 24, 0.75);
+  opacity: 0;
+  pointer-events: none;
+}
+.av-fx[data-prox="meet"]::before {
+  animation: cf-pulse 1.4s ease-out infinite;
+}
+.av-fx[data-prox="meet"]::after {
+  animation: cf-pulse 1.4s ease-out 0.7s infinite;
+}
+.av-fx[data-prox="near"] .fx-av {
+  box-shadow:
+    0 0 0 3px rgba(255, 150, 40, 0.35),
+    0 0 14px 2px rgba(255, 122, 24, 0.45);
+}
+.av-fx[data-prox="meet"] .fx-av {
+  box-shadow:
+    0 0 0 3px rgba(255, 150, 40, 0.5),
+    0 0 22px 5px rgba(255, 100, 20, 0.65);
+  animation: cf-throb-sm 1s ease-in-out infinite;
+}
+@keyframes cf-throb-sm {
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.fx-badge {
+  position: absolute;
+  z-index: 3;
+  top: -5px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #ffb02e, #ff5a1a);
+  box-shadow: 0 3px 8px -2px rgba(255, 90, 26, 0.7);
+  animation: cf-wob 2s ease-in-out infinite;
+}
+@keyframes cf-wob {
+  50% {
+    transform: scale(1.12) rotate(-6deg);
+  }
+}
+
+.fx-tag {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  line-height: 14px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255, 176, 46, 0.28);
+  border: 1px solid rgba(255, 150, 40, 0.7);
+}
+.fx-tag.is-meet {
+  border: 0;
+  background: linear-gradient(90deg, #ffe45c, #ff9a2e);
+  animation: cf-glow 1.4s ease-in-out infinite;
+}
+@keyframes cf-glow {
+  50% {
+    box-shadow: 0 0 12px 2px rgba(255, 140, 30, 0.7);
+  }
+}
+
+@property --a {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes cf-spinb {
+  to {
+    --a: 360deg;
+  }
+}
+
+.swipe-wrap[data-prox="near"] .swipe-row {
+  border-color: rgba(255, 150, 40, 0.6);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 176, 46, 0.2),
+    transparent 65%
+  );
+}
+.swipe-wrap[data-prox="meet"] .swipe-row {
+  border: 2px solid transparent;
+  padding: 11px; /* 12px dikurangi 1px, karena border jadi 2px; ukuran kartu tetap */
+  background:
+    linear-gradient(90deg, rgba(255, 138, 24, 0.3), transparent 70%) padding-box,
+    linear-gradient(#eefbd0, #eefbd0) padding-box,
+    conic-gradient(from var(--a), #ff4d1a, #ffe45c, #ff9a2e, #ff4d1a) border-box;
+  animation: cf-spinb 3s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-wrap[data-prox="meet"] .swipe-row {
+    animation: none;
+  }
+}

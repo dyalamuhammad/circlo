@@ -19,6 +19,9 @@ export const subscribeProximity = (fn: (e: ProxEvent) => void) => {
 };
 export const emitProximity = (e: ProxEvent) => subs.forEach((f) => f(e));
 
+export const proxOf = (d: number): Prox =>
+  d < 100 ? "meet" : d <= 500 ? "near" : "far";
+
 export function distM(a: [number, number], b: [number, number]) {
   const rad = (x: number) => (x * Math.PI) / 180;
   const dLat = rad(b[1] - a[1]),
