@@ -64,7 +64,9 @@ export default function BottomNav({
             onClick={() => onChange(id)}
             aria-current={active === id}
             className={`relative flex h-14 min-w-[92px] flex-col items-center justify-center gap-0.5 rounded-full px-5 text-[11px] font-bold transition active:scale-95 ${
-              active === id ? "bg-[#1a2e05] text-[#d9f99d]" : "text-[#1a2e05]"
+              active === id
+                ? "bg-[#1a2e05] dark:bg-white text-[#d9f99d] dark:text-[#1a2e05]"
+                : "text-[#1a2e05] dark:text-white"
             }`}
           >
             <Icon size={20} />

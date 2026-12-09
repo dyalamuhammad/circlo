@@ -127,24 +127,103 @@ export default function Home() {
   const [myLoc, setMyLoc] = useState<{ lat: number; lng: number } | null>(null);
 
   const [mapTheme, setMapTheme] = useState<MapTheme>("auto");
+  const [uiTheme, setUiTheme] = useState<"light" | "dark" | "auto">("auto");
+
   const [sysDark, setSysDark] = useState(false);
 
   useEffect(() => {
     try {
       const s = localStorage.getItem("circlo-map-theme");
-      if (s === "light" || s === "dark" || s === "auto") setMapTheme(s);
+      if (s === "light" || s === "dark" || s === "auto") {
+        setMapTheme(s);
+        setUiTheme(s); // TAMBAHKAN INI - sinkronkan uiTheme
+
+        // Apply class dark langsung saat init
+        if (s === "dark") {
+          document.documentElement.classList.add("dark");
+        } else if (s === "light") {
+          document.documentElement.classList.remove("dark");
+        }
+      }
     } catch {}
     const mq = matchMedia("(prefers-color-scheme: dark)");
     setSysDark(mq.matches);
-    const on = (e: MediaQueryListEvent) => setSysDark(e.matches);
+    if (
+      !localStorage.getItem("circlo-map-theme") ||
+      localStorage.getItem("circlo-map-theme") === "auto"
+    ) {
+      if (mq.matches) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    }
+    const on = (e: MediaQueryListEvent) => {
+      setSysDark(e.matches);
+      // Update class dark jika theme auto
+      const currentTheme = localStorage.getItem("circlo-map-theme");
+      if (currentTheme === "auto" || !currentTheme) {
+        if (e.matches) {
+          document.documentElement.classList.add("dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+        }
+      }
+    };
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("circlo-ui-theme");
+      if (saved === "light" || saved === "dark" || saved === "auto") {
+        setUiTheme(saved);
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+
+    if (uiTheme === "dark") {
+      root.classList.add("dark");
+    } else if (uiTheme === "light") {
+      root.classList.remove("dark");
+    } else {
+      // auto - ikut system
+      if (sysDark) {
+        root.classList.add("dark");
+      } else {
+        root.classList.remove("dark");
+      }
+    }
+
+    try {
+      localStorage.setItem("circlo-ui-theme", uiTheme);
+    } catch {}
+  }, [uiTheme, sysDark]);
+
   const changeMapTheme = (t: MapTheme) => {
     setMapTheme(t);
+    setUiTheme(t); // TAMBAHKAN INI - sinkronkan UI theme dengan map theme
+
+    if (t === "dark") {
+      document.documentElement.classList.add("dark");
+    } else if (t === "light") {
+      document.documentElement.classList.remove("dark");
+    } else {
+      // auto - ikut system
+      if (sysDark) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    }
+
     try {
       localStorage.setItem("circlo-map-theme", t);
+      localStorage.setItem("circlo-ui-theme", t); // TAMBAHKAN INI
     } catch {}
   };
   const mapDark = mapTheme === "dark" || (mapTheme === "auto" && sysDark);

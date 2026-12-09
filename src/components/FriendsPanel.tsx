@@ -246,7 +246,8 @@ export default function FriendsPanel({
   );
 
   return (
-    <div className="glass-panel absolute inset-x-3 bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))] z-20 mx-auto max-h-[65dvh] max-w-md overflow-y-auto rounded-[2rem] p-5 text-[#1a2e05]">
+    <div className="glass-panel absolute inset-x-3 bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))] z-20 mx-auto max-h-[65dvh] max-w-md overflow-y-auto rounded-[2rem] p-5 text-[#1a2e05] dark:text-white">
+      {" "}
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl font-extrabold tracking-tight">Teman</h2>
         <button
@@ -257,7 +258,6 @@ export default function FriendsPanel({
           <X size={16} />
         </button>
       </div>
-
       {isGuest ? (
         <p className="text-sm font-medium opacity-75">
           Guest tidak bisa berteman. Login dengan Google untuk memakai fitur
@@ -383,7 +383,7 @@ export default function FriendsPanel({
                         </span>
 
                         {dist && (
-                          <span className="shrink-0 text-xs font-bold text-[#52732c]">
+                          <span className="shrink-0 text-xs font-bold text-[#52732c] dark:text-[#a3e635]">
                             {dist}
                           </span>
                         )}

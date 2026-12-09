@@ -128,7 +128,7 @@ export default function MePanel({
     : place || "Lokasi terdeteksi";
 
   return (
-    <div className="glass-panel absolute inset-x-3 bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))] z-20 mx-auto max-h-[65dvh] max-w-md overflow-y-auto rounded-[2rem] p-5 text-[#1a2e05]">
+    <div className="glass-panel absolute inset-x-3 bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))] z-20 mx-auto max-h-[65dvh] max-w-md overflow-y-auto rounded-[2rem] p-5 text-[#1a2e05] dark:text-white">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl font-extrabold tracking-tight">Saya</h2>
         <button
@@ -154,7 +154,7 @@ export default function MePanel({
             >
               <AvatarView a={avatar} />
             </span>
-            <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1a2e05] text-[#d9f99d]">
+            <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1a2e05] dark:bg-white text-[#d9f99d] dark:text-[#1a2e05]">
               <Pencil size={11} />
             </span>
           </button>
@@ -174,7 +174,7 @@ export default function MePanel({
           <div className="glass-row rounded-2xl p-3">
             {/* Tab Navigation */}
             <div
-              className="mb-3 flex gap-1 rounded-xl bg-[#1a2e05]/10 p-1"
+              className="mb-3 flex gap-1 rounded-xl bg-[#1a2e05]/10 dark:bg-white/10 p-1"
               role="tablist"
               aria-label="Pilih avatar"
             >
@@ -277,8 +277,8 @@ export default function MePanel({
                 onClick={() => onMapTheme(id)}
                 className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
                   mapTheme === id
-                    ? "bg-[#1a2e05] text-[#d9f99d]"
-                    : "text-[#1a2e05]"
+                    ? "bg-[#1a2e05] dark:bg-white text-[#d9f99d] dark:text-[#1a2e05]"
+                    : "text-[#1a2e05] dark:text-white"
                 }`}
               >
                 <Icon size={14} />

@@ -29,7 +29,7 @@ export default function NotifBanner() {
   };
 
   return (
-    <div className="glass-bar absolute bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))] left-3 right-3 z-10 rounded-2xl p-4 text-sm text-[#1a2e05] sm:right-auto sm:max-w-sm">
+    <div className="glass-bar absolute bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))] left-3 right-3 z-10 rounded-2xl p-4 text-sm text-[#1a2e05] dark:text-white sm:right-auto sm:max-w-sm">
       <button
         onClick={() => setHidden(true)}
         aria-label="Tutup"
@@ -40,7 +40,7 @@ export default function NotifBanner() {
       <p className="flex items-center gap-2 pr-6 font-bold">
         <Bell size={16} /> Aktifkan notifikasi
       </p>
-      <p className="mt-1 text-[#1a2e05]/70">
+      <p className="mt-1 text-[#1a2e05]/70 dark:text-white/70">
         Dapat pengingat untuk membuka Circlo, dan terima ping dari teman saat
         mereka mencarimu.
       </p>

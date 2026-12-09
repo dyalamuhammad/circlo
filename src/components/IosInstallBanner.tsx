@@ -21,9 +21,9 @@ export default function IosInstallBanner() {
   if (!show) return null;
 
   return (
-    <div className="absolute inset-x-3 bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))] z-30 rounded-2xl bg-white p-4 text-sm shadow-2xl">
+    <div className="absolute inset-x-3 bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))] z-30 rounded-2xl bg-white dark:bg-[#1a1a1a] p-4 text-sm shadow-2xl text-[#1a2e05] dark:text-white">
       <p className="font-bold">Pasang Circlo di iPhone kamu</p>
-      <p className="mt-1 text-gray-600">
+      <p className="mt-1 text-gray-600 dark:text-white/70">
         Agar berjalan sebagai aplikasi (layar penuh dan lebih stabil), tambahkan
         ke Home Screen:
       </p>

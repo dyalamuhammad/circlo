@@ -188,7 +188,7 @@ export default function MapView({
           }
           aria-label="Ke posisiku"
           title="Ke posisiku"
-          className="glass-bar absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex h-12 w-12 items-center justify-center rounded-full text-[#1a2e05] transition active:scale-95"
+          className="glass-bar absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex h-12 w-12 items-center justify-center rounded-full text-[#1a2e05] dark:text-white transition active:scale-95"
         >
           <LocateFixed size={22} />
         </button>

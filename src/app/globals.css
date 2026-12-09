@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -64,6 +66,12 @@ select {
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
+.dark .glass-bar {
+  background: rgba(0, 0, 0, 0.75) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
 .btn-solid {
   background: #1a2e05;
   color: #d9f99d;
@@ -107,8 +115,8 @@ button:focus-visible {
 .glass-panel {
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.98),
-    rgba(217, 249, 157, 0.8)
+    rgba(255, 255, 255, 0.88),
+    rgba(217, 249, 157, 0.7)
   );
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
@@ -117,6 +125,73 @@ button:focus-visible {
     0 24px 60px -12px rgba(26, 46, 5, 0.3),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
     inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.dark .glass-panel,
+.dark .glass-panel.glass-panel {
+  background: rgba(0, 0, 0, 0.85) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.5) !important;
+}
+
+.dark .glass-panel .glass-row,
+.dark .glass-panel.glass-row {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark .glass-panel .opacity-55,
+.dark .glass-panel .opacity-60,
+.dark .glass-panel .opacity-65,
+.dark .glass-panel .opacity-75 {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+.dark .glass-panel .btn-glass {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark .glass-panel .btn-solid {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+.dark .glass-panel .glass-field {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Dark mode SwipeRow */
+.dark .swipe-row {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark .swipe-under {
+  background: #7f1d1d !important;
+  color: #fecaca !important;
+}
+
+.dark .swipe-wrap[data-prox="near"] .swipe-row {
+  border-color: rgba(255, 150, 40, 0.5) !important;
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 176, 46, 0.15),
+    transparent 65%
+  ) !important;
+}
+
+.dark .swipe-wrap[data-prox="meet"] .swipe-row {
+  background:
+    linear-gradient(90deg, rgba(255, 138, 24, 0.25), transparent 70%)
+      padding-box,
+    linear-gradient(#1a1a1a, #1a1a1a) padding-box,
+    conic-gradient(from var(--a), #ff4d1a, #ffe45c, #ff9a2e, #ff4d1a) border-box !important;
 }
 
 .glass-row {
@@ -399,6 +474,41 @@ button:focus-visible {
 }
 .swipe-row.is-dragging {
   transition: none;
+}
+
+/* Dark mode SwipeRow */
+@media (prefers-color-scheme: dark) {
+  /* Default card */
+  .swipe-row {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* Swipe under (background saat geser) */
+  .swipe-under {
+    background: #7f1d1d !important; /* merah gelap */
+    color: #fecaca !important;
+  }
+
+  /* Prox: near - border orange + gradient */
+  .swipe-wrap[data-prox="near"] .swipe-row {
+    border-color: rgba(255, 150, 40, 0.5) !important;
+    background-image: linear-gradient(
+      90deg,
+      rgba(255, 176, 46, 0.15),
+      transparent 65%
+    ) !important;
+  }
+
+  /* Prox: meet - border gradient api */
+  .swipe-wrap[data-prox="meet"] .swipe-row {
+    background:
+      linear-gradient(90deg, rgba(255, 138, 24, 0.25), transparent 70%)
+        padding-box,
+      linear-gradient(#1a1a1a, #1a1a1a) padding-box,
+      conic-gradient(from var(--a), #ff4d1a, #ffe45c, #ff9a2e, #ff4d1a)
+        border-box !important;
+  }
 }
 
 /* Hide scrollbar di EmojiPicker */
