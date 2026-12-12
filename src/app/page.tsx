@@ -136,7 +136,6 @@ export default function Home() {
       const s = localStorage.getItem("circlo-map-theme");
       if (s === "light" || s === "dark" || s === "auto") {
         setMapTheme(s);
-        setUiTheme(s); // TAMBAHKAN INI - sinkronkan uiTheme
 
         // Apply class dark langsung saat init
         if (s === "dark") {
@@ -173,6 +172,18 @@ export default function Home() {
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (uiTheme === "dark") {
+      root.classList.add("dark");
+    } else if (uiTheme === "light") {
+      root.classList.remove("dark");
+    } else {
+      // auto - ikut system
+      root.classList.toggle("dark", sysDark);
+    }
+  }, [uiTheme, sysDark]);
 
   useEffect(() => {
     try {
@@ -213,12 +224,7 @@ export default function Home() {
     } else if (t === "light") {
       document.documentElement.classList.remove("dark");
     } else {
-      // auto - ikut system
-      if (sysDark) {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-      }
+      document.documentElement.classList.toggle("dark", sysDark);
     }
 
     try {
@@ -226,6 +232,7 @@ export default function Home() {
       localStorage.setItem("circlo-ui-theme", t); // TAMBAHKAN INI
     } catch {}
   };
+
   const mapDark = mapTheme === "dark" || (mapTheme === "auto" && sysDark);
   const myAvatar = useMemo(
     () =>

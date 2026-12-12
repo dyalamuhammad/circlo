@@ -210,6 +210,9 @@ button:focus-visible {
   color: rgba(26, 46, 5, 0.4);
   font-weight: 500;
 }
+.dark .glass-field::placeholder {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
 .glass-field:focus {
   outline: 2px solid #1a2e05;
   outline-offset: 1px;
@@ -480,38 +483,32 @@ button:focus-visible {
 }
 
 /* Dark mode SwipeRow */
-@media (prefers-color-scheme: dark) {
-  /* Default card */
-  .swipe-row {
-    background: rgba(255, 255, 255, 0.04) !important;
-    border-color: rgba(255, 255, 255, 0.08) !important;
-  }
+/* ✅ BENAR: Pakai .dark selector */
+.dark .swipe-row {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
 
-  /* Swipe under (background saat geser) */
-  .swipe-under {
-    background: #7f1d1d !important; /* merah gelap */
-    color: #fecaca !important;
-  }
+.dark .swipe-under {
+  background: #7f1d1d !important;
+  color: #fecaca !important;
+}
 
-  /* Prox: near - border orange + gradient */
-  .swipe-wrap[data-prox="near"] .swipe-row {
-    border-color: rgba(255, 150, 40, 0.5) !important;
-    background-image: linear-gradient(
-      90deg,
-      rgba(255, 176, 46, 0.15),
-      transparent 65%
-    ) !important;
-  }
+.dark .swipe-wrap[data-prox="near"] .swipe-row {
+  border-color: rgba(255, 150, 40, 0.5) !important;
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 176, 46, 0.15),
+    transparent 65%
+  ) !important;
+}
 
-  /* Prox: meet - border gradient api */
-  .swipe-wrap[data-prox="meet"] .swipe-row {
-    background:
-      linear-gradient(90deg, rgba(255, 138, 24, 0.25), transparent 70%)
-        padding-box,
-      linear-gradient(#1a1a1a, #1a1a1a) padding-box,
-      conic-gradient(from var(--a), #ff4d1a, #ffe45c, #ff9a2e, #ff4d1a)
-        border-box !important;
-  }
+.dark .swipe-wrap[data-prox="meet"] .swipe-row {
+  background:
+    linear-gradient(90deg, rgba(255, 138, 24, 0.25), transparent 70%)
+      padding-box,
+    linear-gradient(#1a1a1a, #1a1a1a) padding-box,
+    conic-gradient(from var(--a), #ff4d1a, #ffe45c, #ff9a2e, #ff4d1a) border-box !important;
 }
 
 /* Hide scrollbar di EmojiPicker */
@@ -950,6 +947,10 @@ button:focus-visible {
   border: 0;
   background: linear-gradient(90deg, #ffe45c, #ff9a2e);
   animation: cf-glow 1.4s ease-in-out infinite;
+}
+/* Dark mode - fx-tag text tetap hitam */
+.dark .fx-tag {
+  color: #1a2e05 !important;
 }
 @keyframes cf-glow {
   50% {
