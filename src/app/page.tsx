@@ -321,7 +321,7 @@ export default function Home() {
             onChange={(t) => setTab((cur) => (cur === t ? null : t))}
           />
           <ToastHost />
-          <ProximityHost ready={!showSplash} />
+          <ProximityHost ready={!showSplash} theme={mapTheme} />
           {!user.is_anonymous && <NotifBanner />}
           <IosInstallBanner />
         </main>

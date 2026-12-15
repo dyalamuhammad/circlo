@@ -190,8 +190,8 @@ export default function MePanel({
                   onClick={() => setAvatarTab(tab.id as any)}
                   className={`flex flex-1 items-center justify-center rounded-lg py-2 text-xs font-bold transition ${
                     avatarTab === tab.id
-                      ? "bg-[#1a2e05] text-[#d9f99d]"
-                      : "text-[#1a2e05]"
+                      ? "bg-[#1a2e05] dark:bg-white text-[#d9f99d] dark:text-[#1a2e05]"
+                      : "text-[#1a2e05] dark:text-white"
                   }`}
                 >
                   {tab.label}
@@ -204,7 +204,13 @@ export default function MePanel({
               <div className="flex justify-center">
                 <EmojiPicker
                   onEmojiClick={handleEmojiClick}
-                  theme={Theme.LIGHT}
+                  theme={
+                    mapTheme === "dark"
+                      ? Theme.DARK
+                      : mapTheme === "light"
+                        ? Theme.LIGHT
+                        : Theme.AUTO
+                  }
                   width="100%"
                   height="280px"
                   lazyLoadEmojis

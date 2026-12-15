@@ -10,6 +10,7 @@ import { subscribeProximity, type ProxEvent } from "@/lib/proximity";
 
 type Hero = ProxEvent & { key: number };
 const COLORS = ["#ff7a18", "#ffb02e", "#ffe45c", "#d9f99d", "#ffffff"];
+const TEXT = { light: "#1a2e05", dark: "#f7fee7" } as const;
 const Flame = ({ c }: { c: string }) => (
   <svg className={`cf ${c}`}>
     <use href="#circlo-flame" />
@@ -18,7 +19,28 @@ const Flame = ({ c }: { c: string }) => (
 
 const HERO_WINDOW_MS = 20000;
 
-export default function ProximityHost({ ready }: { ready: boolean }) {
+type Theme = "light" | "dark" | "auto";
+
+function useResolvedTheme(theme: Theme) {
+  const [sysDark, setSysDark] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const on = () => setSysDark(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return theme === "auto" ? (sysDark ? "dark" : "light") : theme;
+}
+
+export default function ProximityHost({
+  ready,
+  theme = "auto",
+}: {
+  ready: boolean;
+  theme?: Theme;
+}) {
+  const resolved = useResolvedTheme(theme);
   const readyRef = useRef(false);
   const readyAt = useRef(0);
   const queue = useRef<ProxEvent[]>([]);
@@ -93,6 +115,7 @@ export default function ProximityHost({ ready }: { ready: boolean }) {
       {hero && a && (
         <div
           key={hero.key}
+          data-prox-theme={resolved}
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center"
         >
@@ -139,7 +162,10 @@ export default function ProximityHost({ ready }: { ready: boolean }) {
                 ))}
               </div>
             </div>
-            <div className="glass-bar hero-label">
+            <div
+              className="glass-bar hero-label"
+              style={{ color: TEXT[resolved] }}
+            >
               {hero.name} ada di dekatmu!
               <span>Cuma {hero.d} m, samperin gih</span>
             </div>
@@ -150,7 +176,9 @@ export default function ProximityHost({ ready }: { ready: boolean }) {
       <div
         role="status"
         aria-live="polite"
-        className={`glass-bar fixed left-1/2 top-[calc(1rem+env(safe-area-inset-top,0px))] z-[58] flex w-[calc(100%-1.5rem)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-2xl p-3.5 text-[#1a2e05] transition duration-300 ${
+        data-prox-theme={resolved}
+        style={{ color: TEXT[resolved] }}
+        className={`glass-bar prox-toast fixed left-1/2 top-[calc(1rem+env(safe-area-inset-top,0px))] z-[58] flex w-[calc(100%-1.5rem)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-2xl p-3.5 transition duration-300 ${
           toastOn
             ? "translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-[200%] opacity-0"

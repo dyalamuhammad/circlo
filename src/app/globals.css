@@ -31,6 +31,21 @@ textarea,
 select {
   font-size: 16px;
 }
+.dark .EmojiPickerReact {
+  --epr-bg-color: #1f2937;
+  --epr-category-label-bg-color: #1f2937;
+  --epr-search-input-bg-color: #374151;
+  --epr-text-color: #f9fafb;
+  --epr-search-input-text-color: #f9fafb;
+  --epr-picker-border-color: #374151;
+}
+.EmojiPickerReact {
+  --epr-bg-color: transparent;
+  --epr-category-label-bg-color: transparent;
+  --epr-search-input-bg-color: transparent;
+  --epr-search-input-border-color: rgba(128, 128, 128, 0.2);
+  --epr-text-color: var(--foreground);
+}
 
 .bg-brand {
   background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
@@ -711,6 +726,25 @@ button:focus-visible {
   }
 }
 
+:root,
+[data-prox-theme] {
+  --hero-text: #1a2e05;
+  --hero-border: #ffffff;
+}
+[data-prox-theme="dark"] {
+  --hero-text: #f7fee7;
+  --hero-border: #1f2937;
+}
+
+.hero-av {
+  border: 6px solid var(--hero-border);
+  color: var(--hero-text);
+}
+.hero-label,
+.prox-toast {
+  color: var(--hero-text);
+}
+
 .hero-scrim {
   position: absolute;
   inset: 0;
@@ -811,6 +845,17 @@ button:focus-visible {
   height: 15px;
   border-radius: 2px;
   animation: cf-fly 1.1s cubic-bezier(0.1, 0.8, 0.3, 1) 0.65s both;
+}
+
+.dark .hero-label,
+.dark .hero-label span,
+.dark .prox-toast,
+.dark .prox-toast * {
+  color: #f7fee7 !important;
+}
+
+.dark .hero-av {
+  border-color: #1f2937;
 }
 @keyframes cf-fly {
   0% {
