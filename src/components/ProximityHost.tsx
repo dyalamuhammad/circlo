@@ -10,7 +10,6 @@ import { subscribeProximity, type ProxEvent } from "@/lib/proximity";
 
 type Hero = ProxEvent & { key: number };
 const COLORS = ["#ff7a18", "#ffb02e", "#ffe45c", "#d9f99d", "#ffffff"];
-const TEXT = { light: "#1a2e05", dark: "#f7fee7" } as const;
 const Flame = ({ c }: { c: string }) => (
   <svg className={`cf ${c}`}>
     <use href="#circlo-flame" />
@@ -162,10 +161,7 @@ export default function ProximityHost({
                 ))}
               </div>
             </div>
-            <div
-              className="glass-bar hero-label"
-              style={{ color: TEXT[resolved] }}
-            >
+            <div className="glass-bar hero-label">
               {hero.name} ada di dekatmu!
               <span>Cuma {hero.d} m, samperin gih</span>
             </div>
@@ -176,8 +172,6 @@ export default function ProximityHost({
       <div
         role="status"
         aria-live="polite"
-        data-prox-theme={resolved}
-        style={{ color: TEXT[resolved] }}
         className={`glass-bar prox-toast fixed left-1/2 top-[calc(1rem+env(safe-area-inset-top,0px))] z-[58] flex w-[calc(100%-1.5rem)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-2xl p-3.5 transition duration-300 ${
           toastOn
             ? "translate-y-0 opacity-100"

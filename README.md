@@ -33,6 +33,7 @@ Berbagi lokasi realtime dengan teman, terinspirasi dari Find My dan Zenly. Web a
 - **Notifikasi push** (opsional): ping dari teman ("kamu di mana?") dan pengingat rutin untuk membuka Circlo
 - Banner ajakan aktifkan notifikasi, plus tombol lonceng di bar atas
 - Nama area lokasi teman (reverse geocoding MapTiler) dan kartu teman yang bisa diklik untuk terbang ke lokasinya
+- Semua ping yang dikirim dan diterima tersimpan dan bisa dilihat kembali.
 
 ## Tech stack
 
@@ -84,7 +85,7 @@ Alur notifikasi:
 | `circle_friendships`        | Relasi teman (`pending` / `accepted`)                 |
 | `circle_locations`          | Posisi terbaru, akurasi, status sharing, waktu update |
 | `circle_push_subscriptions` | Langganan notifikasi per perangkat                    |
-| `circle_pings`              | Catatan ping, dipakai untuk pembatasan frekuensi      |
+| `circle_pings`              | Catatan ping                                          |
 
 Skrip SQL ada di `supabase/sql/` dan dijalankan berurutan.
 

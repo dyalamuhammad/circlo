@@ -4,6 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 
 type Sub = { endpoint: string; p256dh: string; auth_key: string };
 
+const PING_TEXTS = [
+  "Hi, kamu di mana? Aku lagi online 📍",
+  "Lagi di mana nih? Buka Circlo yuk, aku udah online 👀",
+  "Psst, posisimu di mana sekarang? Aku lagi online 📍",
+  "Hi Aku lagi di sini ya!",
+];
+
 export async function POST(req: Request) {
   const supabase = await createClient();
   const {
@@ -23,9 +30,13 @@ export async function POST(req: Request) {
   if (!pub || !priv || !subject)
     return NextResponse.json({ status: "error" }, { status: 500 });
 
+  const text = PING_TEXTS[Math.floor(Math.random() * PING_TEXTS.length)];
+
   const { data, error } = await supabase.rpc("circle_prepare_ping", {
     p_friend: friendId,
+    p_message: text,
   });
+
   if (error)
     return NextResponse.json(
       { status: "error", message: error.message },
@@ -36,19 +47,14 @@ export async function POST(req: Request) {
   webpush.setVapidDetails(subject, pub, priv);
 
   let sent = 0;
-  const PING_TEXTS = [
-    "Hi, kamu di mana? Aku lagi online 📍",
-    "Lagi di mana nih? Buka Circlo yuk, aku udah online 👀",
-    "Psst, posisimu di mana sekarang? Aku lagi online 📍",
-    "Hi Aku lagi di sini ya!",
-  ];
+
   for (const s of data.subs as Sub[]) {
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } },
         JSON.stringify({
           title: data.sender_name,
-          body: PING_TEXTS[Math.floor(Math.random() * PING_TEXTS.length)],
+          body: text,
           tag: `ping-${user.id}`,
           url: "/",
         }),

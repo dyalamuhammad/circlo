@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/client";
 import { agoLabel, reverseGeocode } from "@/lib/placeLabel";
 import {
   BellRing,
+  History,
+  ArrowLeft,
   Check,
   CircleCheck,
   Info,
@@ -22,6 +24,7 @@ import { toastPing, toastUndo } from "@/lib/toast";
 import SwipeRow from "@/components/SwipeRow";
 import { proxOf, type Prox } from "@/lib/proximity";
 import { ensureSprite } from "@/lib/markerEl";
+import PingHistory, { type People } from "@/components/PingHistory";
 
 type Row = {
   id: string;
@@ -245,24 +248,83 @@ export default function FriendsPanel({
     (a, b) => proxRank[proxOfFriend(a)] - proxRank[proxOfFriend(b)],
   );
 
+  const [view, setView] = useState<"main" | "history">("main");
+  const [unread, setUnread] = useState(0);
+
+  const loadUnread = useCallback(async () => {
+    const { count } = await supabase
+      .from("circle_pings")
+      .select("id", { count: "exact", head: true })
+      .eq("receiver_id", userId)
+      .is("read_at", null);
+    setUnread(count ?? 0);
+  }, [supabase, userId]);
+
+  useEffect(() => {
+    if (!isGuest) loadUnread();
+  }, [isGuest, loadUnread]);
+
+  const people: People = useMemo(() => {
+    const m: People = new Map();
+    friends.forEach((i) => {
+      const fid = i.requester_id === userId ? i.addressee_id : i.requester_id;
+      m.set(fid, { name: i.name, avatar: i.avatar });
+    });
+    return m;
+  }, [friends, userId]);
+
   return (
     <div className="glass-panel absolute inset-x-3 bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))] z-20 mx-auto max-h-[65dvh] max-w-md overflow-y-auto rounded-[2rem] p-5 text-[#1a2e05] dark:text-white">
       {" "}
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-xl font-extrabold tracking-tight">Teman</h2>
-        <button
-          onClick={onClose}
-          aria-label="Tutup"
-          className="btn-glass flex h-9 w-9 items-center justify-center rounded-full"
-        >
-          <X size={16} />
-        </button>
+        <h2 className="text-xl font-extrabold tracking-tight">
+          {view === "history" ? "Riwayat ping" : "Teman"}
+        </h2>
+        <div className="flex items-center gap-2">
+          {!isGuest &&
+            (view === "history" ? (
+              <button
+                onClick={() => setView("main")}
+                aria-label="Kembali"
+                className="btn-glass flex h-9 w-9 items-center justify-center rounded-full"
+              >
+                <ArrowLeft size={16} />
+              </button>
+            ) : (
+              <button
+                onClick={() => setView("history")}
+                aria-label="Riwayat ping"
+                className="btn-glass relative flex h-9 w-9 items-center justify-center rounded-full"
+              >
+                <History size={16} />
+                {unread > 0 && (
+                  <span className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-gradient-to-br from-[#ffb02e] to-[#ff5a1a] px-1 text-[10px] font-extrabold">
+                    {unread}
+                  </span>
+                )}
+              </button>
+            ))}
+          <button
+            onClick={onClose}
+            aria-label="Tutup"
+            className="btn-glass flex h-9 w-9 items-center justify-center rounded-full"
+          >
+            <X size={16} />
+          </button>
+        </div>
       </div>
       {isGuest ? (
         <p className="text-sm font-medium opacity-75">
           Guest tidak bisa berteman. Login dengan Google untuk memakai fitur
           ini.
         </p>
+      ) : view === "history" ? (
+        <PingHistory
+          userId={userId}
+          people={people}
+          renderAvatar={(a) => <AvatarView a={a} />}
+          onRead={loadUnread}
+        />
       ) : (
         <div className="space-y-5 text-sm">
           {/* Permintaan masuk */}
